@@ -4,6 +4,7 @@ namespace Stepanenko3\NovaCards\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
 use Laravel\Nova\Nova;
+use Throwable;
 
 class VersionsController
 {
@@ -20,19 +21,12 @@ class VersionsController
 
     private function getDatabase(): string
     {
-        $knownDatabases = [
-            'sqlite',
-            'mysql',
-            'pgsql',
-            'sqlsrv',
-        ];
+        try {
+            $connection = DB::connection();
 
-        if (!in_array(config('database.default'), $knownDatabases)) {
-            return 'Unkown';
+            return $connection->getDriverName() . ' ' . $connection->getServerVersion();
+        } catch (Throwable) {
+            return 'Unknown';
         }
-
-        $results = DB::select('select version()');
-
-        return config('database.default') . ' ' . ((array) $results[0])['version()'];
     }
 }

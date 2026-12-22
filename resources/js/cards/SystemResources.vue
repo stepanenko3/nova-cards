@@ -5,7 +5,7 @@
         :showRefresh="card?.refresh || true"
         :loading="loading"
         :polling="polling"
-        :pollingInterval="10000"
+        :pollingInterval="card?.pollingTime || 10000"
         @update:polling="polling = $event"
         @refresh="refresh"
     >
@@ -75,12 +75,14 @@
 
 <script setup lang="ts">
 import { ref, defineProps } from "vue";
-import { useLocalization } from "LaravelNova";
+import { useLocalization } from "laravel-nova";
 
-defineProps<{
+const props = defineProps<{
     card: {
         title: string;
         polling?: boolean;
+        pollingStart?: boolean;
+        pollingTime?: number;
         refresh?: boolean;
     };
 }>();
@@ -89,7 +91,7 @@ const { __ } = useLocalization();
 
 const loading = ref<boolean>(false);
 const polling = ref<boolean>(true);
-const response = ref<any>();
+const response = ref<any>(null);
 
 async function refresh() {
     loading.value = true;

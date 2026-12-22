@@ -2,40 +2,36 @@ import vue from "@vitejs/plugin-vue";
 import { resolve } from "path";
 import { defineConfig } from "vite";
 
+// Nova 5 provides Vue and its own helpers as globals (as in laravel/nova-devtool).
+const globals = {
+    vue: "Vue",
+    "laravel-nova": "LaravelNova",
+    "laravel-nova-ui": "LaravelNovaUi",
+};
+
 export default defineConfig({
     plugins: [vue()],
 
     define: {
-        "process.env": process.env, // Vite ditched process.env, so we need to pass it in
+        "process.env.NODE_ENV": JSON.stringify("production"),
     },
 
     build: {
-        outDir: resolve(__dirname, "dist"),
+        outDir: resolve(import.meta.dirname, "dist"),
         emptyOutDir: true,
-        target: "ES2022",
+        target: "es2022",
         minify: true,
-        manifest: true,
+        cssCodeSplit: false,
         lib: {
-            entry: resolve(__dirname, "resources/js/entry.js"),
-            name: "cards",
+            entry: resolve(import.meta.dirname, "resources/js/entry.js"),
+            name: "NovaCards",
             formats: ["umd"],
             fileName: () => "js/entry.js",
+            cssFileName: "css/card",
         },
-        rollupOptions: {
-            input: resolve(__dirname, "resources/js/entry.js"),
-            external: ["vue", "Nova", "LaravelNova"],
-            output: {
-                globals: {
-                    vue: "Vue",
-                    nova: "Nova",
-                    "laravel-nova": "LaravelNova",
-                },
-                assetFileNames: "css/card.css",
-            },
+        rolldownOptions: {
+            external: Object.keys(globals),
+            output: { globals },
         },
-    },
-
-    optimizeDeps: {
-        include: ["vue", "@inertiajs/inertia", "@inertiajs/inertia-vue3", "axios"],
     },
 });

@@ -1,20 +1,21 @@
 {
     "private": true,
+    "type": "module",
     "scripts": {
         "dev": "vite build --watch",
         "build": "vite build",
-        "nova:install": "npm --prefix='vendor/laravel/nova' ci"
+        "test": "node tests/js/cards.test.cjs"
     },
     "devDependencies": {
-        "@inertiajs/inertia": "^0.11.1",
-        "@inertiajs/inertia-vue3": "^0.6.0",
-        "@vitejs/plugin-vue": "^5.2.1",
-        "@vue/compiler-sfc": "^3.5.13",
-        "postcss": "^8.4.49",
-        "vite": "^6.2.1"
+        "@vitejs/plugin-vue": "^6.1.2",
+        "autoprefixer": "^10.7.1",
+        "jsdom": "^31.3.0",
+        "postcss": "^8.5.35",
+        "tailwindcss": "^3.4.19",
+        "vite": "^8.4.5",
+        "vue": "^3.5.48"
     },
-    "dependencies": {
-        "autoprefixer": "^10.4.21",
-        "tailwindcss": "^4.0.13"
+    "engines": {
+        "node": ">=20.19"
     }
 }

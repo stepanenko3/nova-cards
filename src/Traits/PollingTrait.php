@@ -9,7 +9,7 @@ trait PollingTrait
         $this->withMeta([
             'polling' => true,
             'pollingStart' => false,
-            'pollingTime' => 5000,
+            'pollingTime' => 10000,
         ]);
     }
 

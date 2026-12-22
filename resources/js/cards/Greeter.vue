@@ -92,7 +92,7 @@
 
 <script setup lang="ts">
 import { defineProps } from "vue";
-import { useLocalization } from "LaravelNova";
+import { useLocalization } from "laravel-nova";
 
 const { __ } = useLocalization();
 

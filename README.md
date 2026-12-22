@@ -26,12 +26,13 @@
 - WeatherCard
 - CalendarCard
 - NovaReleaseCard (Use stepanenko3/nova-health for outdated packages)
-- GreetingCard
+- GreeterCard
 
 ## Requirements
 
-- `php: >=8.0`
-- `laravel/nova: ^4.0`
+- `php: ^8.2`
+- `laravel/framework: ^12.0|^13.0`
+- `laravel/nova: ^5.0`
 
 ## Installation
 
@@ -45,7 +46,7 @@ Register the cards with Nova in the `cards()` method of the your Dashboards clas
 ```php
 // in app/Nova/Dashborads/Cards.php
 
-use Stepanenko3\NovaCards\Cards\GreetingCard;
+use Stepanenko3\NovaCards\Cards\GreeterCard;
 use Stepanenko3\NovaCards\Cards\CountdownCard;
 use Stepanenko3\NovaCards\Cards\EmbedCard;
 use Stepanenko3\NovaCards\Cards\EnvironmentCard;
@@ -163,7 +164,37 @@ public function cards()
 
 ## Usage
 
-Open your Dashboard in your Nova app to see the cards.
+Open your Dashboard in your Nova app to see the cards. Cards also work in a resource's or lens's `cards()` method.
+
+### Weather
+
+The weather card uses [OpenWeather](https://openweathermap.org/api). Set your API key in `.env`:
+
+```dotenv
+OPENWEATHER_API_KEY=your-key
+```
+
+(`OPENWAETHER_API_KEY` and `OPEN_WEATHER_TOKEN` are still read for backwards compatibility.)
+
+### Polling
+
+`SystemResourcesCard`, `VersionsCard`, `ScheduledJobsCard`, `SslCard` and `WeatherCard` have a refresh button and
+can poll: `->pollingTime($ms)` sets the interval (default 10 seconds) and `->startPolling()` starts polling when the
+dashboard opens.
+
+### Scripts in HtmlCard
+
+`<script>` tags in the HTML of an `HtmlCard` (from `->html()`, `->markdown()` or `->view()`) are run when the card is
+shown. Only put trusted HTML there, never user input.
+
+## Development
+
+```bash
+npm ci
+npm run build   # dist/ is committed
+npm test        # mounts every card from dist/ in JSDOM
+composer test   # PHPUnit; needs laravel/nova or the stub in tests/Fixtures/nova-stub
+```
 
 ## Screenshots
 
