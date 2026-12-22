@@ -188,6 +188,41 @@ dashboard opens.
 `<script>` tags in the HTML of an `HtmlCard` (from `->html()`, `->markdown()` or `->view()`) are run when the card is
 shown. Only put trusted HTML there, never user input.
 
+### Cards on resource pages
+
+The cards are ordinary Nova cards, so they also work on a resource's index and detail pages: return them from the
+resource's `cards()` method. Use `->onlyOnDetail()` for the detail page.
+
+```php
+// in app/Nova/Post.php
+
+use Laravel\Nova\Http\Requests\NovaRequest;
+use Stepanenko3\NovaCards\Cards\HtmlCard;
+use Stepanenko3\NovaCards\Cards\PercentageCard;
+
+public function cards(NovaRequest $request): array
+{
+    return [
+        (new PercentageCard)->name('Published')->count(5)->total(20),
+        (new HtmlCard)->markdown('**Shown on the detail page**')->onlyOnDetail(),
+    ];
+}
+```
+
+### Translations
+
+The cards use the app's locale (`APP_LOCALE`). The package ships English and Ukrainian strings. They are also used for
+`__()` in PHP, e.g. `GreeterCard::make()->message(text: __('Welcome back,'))`.
+
+To change a string or add a language, publish the files and edit or copy them:
+
+```bash
+php artisan vendor:publish --tag=nova-cards-lang
+```
+
+This creates `lang/vendor/nova-cards/{locale}.json`. Strings in it (and in Nova's own `lang/vendor/nova/{locale}.json`)
+win over the package's. Dates and "in 2 months" texts follow the app's locale, too.
+
 ## Development
 
 ```bash

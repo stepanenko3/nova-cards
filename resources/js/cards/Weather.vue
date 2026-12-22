@@ -96,9 +96,17 @@ const loading = ref<boolean>(false);
 const polling = ref<boolean>(props.card?.pollingStart || false);
 const response = ref();
 
+function appLocale(): string | undefined {
+    const locale = (window as any).Nova?.config?.("locale");
+
+    return typeof locale === "string" && locale ? locale.replace("_", "-") : undefined;
+}
+
 // OpenWeather gives Unix times plus the city's offset from UTC in seconds.
 function localTime(unixSeconds: number): string {
-    return new Date((unixSeconds + (response.value?.timezone || 0)) * 1000).toLocaleString("en-GB", {
+    // The app's locale (Nova provides it), 24-hour clock as before.
+    return new Date((unixSeconds + (response.value?.timezone || 0)) * 1000).toLocaleString(appLocale(), {
+        hourCycle: "h23",
         hour: "2-digit",
         minute: "2-digit",
         timeZone: "UTC",
