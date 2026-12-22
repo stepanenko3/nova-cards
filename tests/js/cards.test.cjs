@@ -35,7 +35,10 @@ const fetchStub = async (url) => {
     return { json: async () => JSON.parse(JSON.stringify(responses[key])) };
 };
 
-const LaravelNova = { useLocalization: () => ({ __: (s) => s }) };
+// Like Nova's __(): the loaded translations, then :key replacements.
+let translations = {};
+const __ = (key, replace = {}) => Object.entries(replace).reduce((text, [k, v]) => text.replace(new RegExp(`:${k}`, "g"), String(v)), translations[key] ?? key);
+const LaravelNova = { useLocalization: () => ({ __ }) };
 // Stand-in for Nova 5's LaravelNovaUi.Icon (props: name = Heroicons v2 name, type = outline|solid|mini|micro)
 // that reports names Heroicons v2 does not have; those render nothing in Nova.
 const heroicons = require("@heroicons/vue/24/outline");
@@ -73,7 +76,7 @@ async function mount(name, card) {
     // Nova 5's own global (Buttons/InertiaButton.vue); anything Nova 5 lacks fails as an unresolved component.
     app.component("InertiaButton", { props: ["href", "variant"], template: '<a data-inertia :href="href"><slot /></a>' });
     app.directive("tooltip", {});
-    app.config.globalProperties.__ = (s) => s;
+    app.config.globalProperties.__ = __;
     app.config.warnHandler = (msg) => problems.push(`${name}: ${msg}`);
     app.config.errorHandler = (err) => problems.push(`${name}: ${err && err.stack}`);
     app.mount(root);
@@ -97,6 +100,7 @@ async function mount(name, card) {
 
     r = await mount("ssl-card", { ...pollingMeta, domain: "example.com" });
     assert.match(r.text, /Test CA/);
+    assert.match(r.text, /\(\s*60 days\s*\)/, r.text);
 
     r = await mount("weather-card", { ...pollingMeta, city: "Tokyo", lang: "en" });
     assert.match(r.text, /Tokyo, JP/);
@@ -142,8 +146,16 @@ async function mount(name, card) {
     assert.match(r.text, /Docs/);
     r = await mount("greeter-card", { user_name: "Ada Lovelace", message: "Hi,", buttons: [{ name: "Profile", target: "/profile" }, { name: "Docs", target: "https://nova.laravel.com/docs" }], stats: [{ value: "3", label: "Posts" }], verified: true });
     assert.match(r.text, /Ada Lovelace/);
+
     const links = [...r.root.querySelectorAll("a")].map((a) => [a.textContent.trim(), a.getAttribute("href"), a.hasAttribute("data-inertia")]);
     assert.deepStrictEqual(links, [["Profile", "/profile", true], ["Docs", "https://nova.laravel.com/docs", false]], "buttons: Inertia for the app, plain links elsewhere");
+    // #11: with the package's uk.json loaded the cards speak Ukrainian, :days included.
+    translations = require("../../resources/lang/uk.json");
+    r = await mount("ssl-card", { ...pollingMeta, domain: "example.com" });
+    assert.match(r.text, /Видавець/); assert.match(r.text, /\(\s*60 дн\.\s*\)/, r.text); assert.match(r.text, /Сертифікат дійсний/);
+    r = await mount("system-resources-card", pollingMeta);
+    assert.match(r.text, /Метрики сервера/); assert.match(r.text, /Використано/);
+    translations = {};
 
     assert.deepStrictEqual([...new Set(iconProblems)], [], "icons");
     for (const icon of ["arrow-path", "clock"]) assert.ok(iconsSeen.has(icon), `${icon} icon rendered: ${[...iconsSeen]}`);

@@ -13,6 +13,9 @@ class NovaCardsServiceProvider extends ServiceProvider
     {
         $this->config();
 
+        // Also for __() in PHP: the cards' server messages and texts passed to the cards.
+        $this->loadJsonTranslationsFrom(__DIR__ . '/../resources/lang');
+
         $this->app->booted(function (): void {
             $this->routes();
         });
@@ -20,12 +23,35 @@ class NovaCardsServiceProvider extends ServiceProvider
         Nova::serving(function (ServingNova $event): void {
             Nova::script('nova-cards', __DIR__ . '/../dist/js/entry.js');
             Nova::style('nova-cards', __DIR__ . '/../dist/css/card.css');
+
+            $this->translations($event->app->getLocale());
         });
+
+        if ($this->app->runningInConsole()) {
+            $this->publishes([
+                __DIR__ . '/../resources/lang' => $this->app->langPath('vendor/nova-cards'),
+            ], 'nova-cards-lang');
+        }
     }
 
     public function register(): void
     {
         $this->app->singleton(MarkdownConverter::class, LaravelMarkdownConverter::class);
+    }
+
+    /**
+     * The cards' strings for the app's locale: the package's file, then the app's own
+     * lang/vendor/nova-cards/{locale}.json and lang/vendor/nova/{locale}.json, which win.
+     */
+    protected function translations(string $locale): void
+    {
+        foreach ([
+            __DIR__ . "/../resources/lang/{$locale}.json",
+            $this->app->langPath("vendor/nova-cards/{$locale}.json"),
+            $this->app->langPath("vendor/nova/{$locale}.json"),
+        ] as $file) {
+            Nova::translations($file);
+        }
     }
 
     protected function routes(): void

@@ -38,7 +38,7 @@
                         {{ response.expiration_date }}
                         (
                         <strong class="italic">
-                            {{ parseInt(response.expiration_date_in_days) }} days
+                            {{ __(':days days', { days: parseInt(response.expiration_date_in_days) }) }}
                         </strong>
                         )
                     </td>

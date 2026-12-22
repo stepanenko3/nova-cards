@@ -1,5 +1,13 @@
 # Release Notes
 
+## 2.1.0
+
+- Translations (#11): the cards use the app's locale. English and Ukrainian are shipped (`resources/lang`), loaded
+  for Nova and for `__()` in PHP. `php artisan vendor:publish --tag=nova-cards-lang` copies them to
+  `lang/vendor/nova-cards` to change them or add a language; the app's files win. The SSL card's "days" and the
+  weather's sunrise/sunset times were the last untranslated parts.
+- README: the cards on resource index and detail pages (#9), via the resource's `cards()` method.
+
 ## 2.0.1
 
 Found on a real Nova 5.12.3 dashboard:

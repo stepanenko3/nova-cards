@@ -21,6 +21,30 @@ class Nova
     /** @var array<string, string> */
     public static array $styles = [];
 
+    /** @var array<string, string> */
+    public static array $translations = [];
+
+    /** Same behaviour as Nova 5: a readable JSON file or an array, merged over what is there. */
+    public static function translations(array|string $translations): static
+    {
+        if (is_string($translations)) {
+            if (! is_readable($translations)) {
+                return new static();
+            }
+
+            $translations = json_decode(file_get_contents($translations), true);
+        }
+
+        static::$translations = array_merge(static::$translations, $translations);
+
+        return new static();
+    }
+
+    public static function allTranslations(): array
+    {
+        return static::$translations;
+    }
+
     public static function tools(array $tools): static
     {
         static::$tools = array_merge(static::$tools, $tools);
