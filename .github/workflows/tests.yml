@@ -40,12 +40,6 @@ jobs:
       - name: Use the Nova stub
         run: composer config repositories.nova '{"type":"path","url":"tests/Fixtures/nova-stub","options":{"symlink":false}}'
 
-      # TODO: remove once stepanenko3/laravel-system-resources 2.0.0 (Laravel 12/13) is released.
-      - name: Use the unreleased laravel-system-resources 2.0
-        run: |
-          composer config repositories.system-resources vcs https://github.com/stepanenko3/laravel-system-resources
-          composer require "stepanenko3/laravel-system-resources:dev-upgrade/laravel-13 as 2.0.0" --no-update
-
       - name: Install dependencies
         run: |
           composer require "orchestra/testbench:^${{ matrix.testbench }}.0" --dev --no-interaction --no-update
