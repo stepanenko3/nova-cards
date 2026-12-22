@@ -4,6 +4,8 @@ namespace Stepanenko3\NovaCards\Http\Controllers;
 
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Throwable;
 
 class WorldClockController
 {
@@ -12,11 +14,16 @@ class WorldClockController
     ) {
         $times = [];
 
-        foreach ($request->input('timezones', []) as $timezone) {
-            $time = Carbon::now($timezone);
-            $night = (int) $time->format('H') > 17;
-            $name = explode('/', $time->getTimezone()->getName())[1];
-            $name = str_replace('_', ' ', $name);
+        foreach ((array) $request->input('timezones', []) as $timezone) {
+            try {
+                $time = Carbon::now((string) $timezone);
+            } catch (Throwable) {
+                continue;
+            }
+
+            $hour = (int) $time->format('H');
+            $night = $hour < 7 || $hour > 19;
+            $name = str_replace('_', ' ', Str::afterLast($time->getTimezone()->getName(), '/'));
 
             $times[] = [
                 'name' => __(ucwords($name)),

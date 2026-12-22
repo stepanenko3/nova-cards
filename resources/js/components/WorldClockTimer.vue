@@ -9,13 +9,14 @@
         <td class="p-2">
             <Icon
                 class="text-primary-500"
-                :type="isDayTime(currentTime) ? 'sun' : 'moon'"
+                :name="isDayTime(currentTime) ? 'sun' : 'moon'"
             ></Icon>
         </td>
     </tr>
 </template>
 
 <script setup lang="ts">
+import { Icon } from "laravel-nova-ui";
 import { useCurrentTime } from "../composables/useCurrentTime";
 
 const props = defineProps<{

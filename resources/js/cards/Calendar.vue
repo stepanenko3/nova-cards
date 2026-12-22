@@ -52,7 +52,7 @@
                 </tr>
                 <tr>
                     <td class="py-2 pr-2 font-bold">
-                        {{ __('Qarter') }}
+                        {{ __('Quarter') }}
                     </td>
                     <td class="p-2">
                         {{ card.quarter }}
@@ -73,7 +73,7 @@
 
 <script setup lang="ts">
 import { defineProps } from "vue";
-import { useLocalization } from "LaravelNova";
+import { useLocalization } from "laravel-nova";
 
 const { __ } = useLocalization();
 

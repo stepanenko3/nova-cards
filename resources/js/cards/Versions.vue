@@ -5,7 +5,7 @@
         :showRefresh="card?.refresh || true"
         :loading="loading"
         :polling="polling"
-        :pollingInterval="10000"
+        :pollingInterval="card?.pollingTime || 10000"
         @update:polling="polling = $event"
         @refresh="refresh"
     >
@@ -63,13 +63,15 @@ const props = defineProps<{
     card: {
         title: string;
         polling?: boolean;
+        pollingStart?: boolean;
+        pollingTime?: number;
         refresh?: boolean;
     };
 }>();
 
 const loading = ref<boolean>(false);
-const polling = ref<boolean>(false);
-const response = ref<any>();
+const polling = ref<boolean>(props.card?.pollingStart || false);
+const response = ref<any>(null);
 
 async function refresh() {
     loading.value = true;

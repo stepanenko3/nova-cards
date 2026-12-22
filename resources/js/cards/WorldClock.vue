@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { useLocalization } from "LaravelNova";
+import { useLocalization } from "laravel-nova";
 
 defineProps<{
     card: {

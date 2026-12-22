@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 import { ref, defineProps, onMounted } from "vue";
-import { useLocalization } from "LaravelNova";
+import { useLocalization } from "laravel-nova";
 
 const props = defineProps<{
     card: {

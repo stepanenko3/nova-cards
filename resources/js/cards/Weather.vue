@@ -9,7 +9,7 @@
         :showRefresh="card?.refresh || true"
         :loading="loading"
         :polling="polling"
-        :pollingInterval="10000"
+        :pollingInterval="card?.pollingTime || 10000"
         @update:polling="polling = $event"
         @refresh="refresh"
     >
@@ -17,7 +17,7 @@
             <div class="flex items-center mb-2">
                 <img
                     class="mr-2"
-                    :src="`http://openweathermap.org/img/wn/${response.weather[0].icon}@2x.png`"
+                    :src="`https://openweathermap.org/img/wn/${response.weather[0].icon}@2x.png`"
                     :alt="response.weather[0].icon"
                     width="50"
                     height="50"
@@ -43,39 +43,26 @@
 
             <div class="grid grid-cols-4 gap-6 text-sm">
                 <div class="flex flex-col">
-                    <span class="mb-1"> Feels like </span>
+                    <span class="mb-1">{{ __("Feels like") }}</span>
                     <b> {{ Math.round(response.main.feels_like) }} °C </b>
                 </div>
                 <div class="flex flex-col">
-                    <span class="mb-1"> Humidity </span>
+                    <span class="mb-1">{{ __("Humidity") }}</span>
                     <b> {{ response.main.humidity }}% </b>
                 </div>
                 <div class="flex flex-col">
-                    <span class="mb-1"> Sunrise </span>
+                    <span class="mb-1">{{ __("Sunrise") }}</span>
                     <b>
                         {{
-                            new Date(
-                                response.sys.sunrise * 1000
-                            ).toLocaleString("en-GB", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                                timeZone: "Europe/Kiev",
-                            })
+                            localTime(response.sys.sunrise)
                         }}
                     </b>
                 </div>
                 <div class="flex flex-col">
-                    <span> Sunset </span>
+                    <span>{{ __("Sunset") }}</span>
                     <b>
                         {{
-                            new Date(response.sys.sunset * 1000).toLocaleString(
-                                "en-GB",
-                                {
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                    timeZone: "Europe/Kiev",
-                                }
-                            )
+                            localTime(response.sys.sunset)
                         }}
                     </b>
                 </div>
@@ -86,13 +73,15 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { useLocalization } from "LaravelNova";
+import { useLocalization } from "laravel-nova";
 
 const props = defineProps<{
     card: {
         city: string;
         lang?: string;
         polling?: boolean;
+        pollingStart?: boolean;
+        pollingTime?: number;
         refresh?: boolean;
     };
 }>();
@@ -100,14 +89,23 @@ const props = defineProps<{
 const { __ } = useLocalization();
 
 const loading = ref<boolean>(false);
-const polling = ref<boolean>(false);
+const polling = ref<boolean>(props.card?.pollingStart || false);
 const response = ref();
+
+// OpenWeather gives Unix times plus the city's offset from UTC in seconds.
+function localTime(unixSeconds: number): string {
+    return new Date((unixSeconds + (response.value?.timezone || 0)) * 1000).toLocaleString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "UTC",
+    });
+}
 
 async function refresh() {
     loading.value = true;
 
     const queryString = new URLSearchParams({
-        q: props.card.city || "Kiev ",
+        q: props.card.city || "Kiev",
         lang: props.card?.lang || "",
     }).toString();
 

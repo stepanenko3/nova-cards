@@ -9,7 +9,7 @@
             :heading="card.title"
             headingClass="text-2xl font-bold"
         >
-            <div v-if="card.subtitle" calss="text-basic font-semibold">
+            <div v-if="card.subtitle" class="text-basic font-semibold">
                 {{ card.subtitle }}
             </div>
         </NovaCardsCard>
