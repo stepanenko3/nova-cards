@@ -68,6 +68,10 @@
                 </div>
             </div>
         </template>
+
+        <p v-else-if="response && response.message" class="text-sm text-red-500">
+            {{ response.message }}
+        </p>
     </NovaCardsCard>
 </template>
 

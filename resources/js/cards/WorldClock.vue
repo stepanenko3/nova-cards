@@ -3,7 +3,8 @@
         class="flex flex-col items-center justify-center text-center"
         :heading="card.title || __('World Clock')"
     >
-        <div class="card-overflow">
+        <!-- w-full: the card centers its content, so a wider table was cut off on both sides. -->
+        <div class="card-overflow w-full min-w-0">
             <table
                 v-if="card.timezones.length > 0"
                 class="w-full text-left table-collapse"

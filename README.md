@@ -46,6 +46,7 @@ Register the cards with Nova in the `cards()` method of the your Dashboards clas
 ```php
 // in app/Nova/Dashborads/Cards.php
 
+use Illuminate\Support\Facades\Storage;
 use Stepanenko3\NovaCards\Cards\GreeterCard;
 use Stepanenko3\NovaCards\Cards\CountdownCard;
 use Stepanenko3\NovaCards\Cards\EmbedCard;
@@ -84,8 +85,8 @@ public function cards()
             )
             ->avatar(
                 url: $user->avatar
-                    ? storage_url($user->avatar, 'public')
-                    :  'https://ui-avatars.com/api/?size=300&color=7F9CF5&background=EBF4FF&name=' . $user->name
+                    ? Storage::disk('public')->url($user->avatar)
+                    : 'https://ui-avatars.com/api/?size=300&color=7F9CF5&background=EBF4FF&name=' . urlencode($user->name)
             ),
 
         (new WeatherCard)

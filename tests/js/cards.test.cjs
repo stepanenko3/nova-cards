@@ -30,6 +30,7 @@ const requested = [];
 const fetchStub = async (url) => {
     const key = String(url).split("?")[0];
     requested.push(String(url));
+    if (String(url).includes("q=Nowhere")) return { json: async () => ({ message: "Set OPENWEATHER_API_KEY to show the weather." }) };
     if (!(key in responses)) throw new Error("unexpected fetch " + url);
     return { json: async () => JSON.parse(JSON.stringify(responses[key])) };
 };
@@ -69,7 +70,8 @@ async function mount(name, card) {
     const app = Vue.createApp({ components: { C: registered[name] }, data: () => ({ card }), template: '<C :card="card" />' });
     for (const [n, c] of Object.entries(registered)) app.component(n, c);
     app.component("Loader", { template: "<span></span>" });
-    app.component("OutlineButtonInertiaLink", { props: ["href", "target"], template: '<a :href="href"><slot /></a>' });
+    // Nova 5's own global (Buttons/InertiaButton.vue); anything Nova 5 lacks fails as an unresolved component.
+    app.component("InertiaButton", { props: ["href", "variant"], template: '<a data-inertia :href="href"><slot /></a>' });
     app.directive("tooltip", {});
     app.config.globalProperties.__ = (s) => s;
     app.config.warnHandler = (msg) => problems.push(`${name}: ${msg}`);
@@ -101,6 +103,8 @@ async function mount(name, card) {
     // 1766354400 = 2025-12-21 22:00 UTC; Tokyo is UTC+9 -> 07:00, whatever the browser's zone.
     assert.match(r.text, /Sunrise\s*07:00/, r.text);
     assert.ok(r.root.querySelector("img").getAttribute("src").startsWith("https://"), "icon over https");
+    r = await mount("weather-card", { ...pollingMeta, city: "Nowhere" });
+    assert.match(r.text, /Set OPENWEATHER_API_KEY to show the weather\./, "shows why there is no weather");
 
     // ->startPolling()->pollingTime(20) keeps fetching.
     const before = requested.length;
@@ -124,6 +128,8 @@ async function mount(name, card) {
     r = await mount("world-clock-card", { title: "Clock", timezones: ["Asia/Tokyo", "UTC"] });
     const tokyo = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Tokyo" }).slice(11, 16);
     assert.ok(r.text.includes(tokyo), `Tokyo time ${tokyo} shown in: ${r.text}`);
+    assert.match(r.text, /Tokyo/); assert.doesNotMatch(r.text, /Asia\/Tokyo/, "shows the city, the zone is the tooltip");
+    assert.strictEqual(r.root.querySelector("td[title]").getAttribute("title"), "Asia/Tokyo");
 
     r = await mount("calendar-card", { day: { name: "Monday", withMonth: "22 December" }, year: 2026, dayOfWeek: 1, dayOfYear: 356, weekOfMonth: 4, weekOfYear: 52, daysInMonth: 31, quarter: 4, timezone: "UTC" });
     assert.match(r.text, /Monday 22 December/);
@@ -134,8 +140,10 @@ async function mount(name, card) {
     assert.match(r.text, /production/i);
     r = await mount("linkable-card", { title: "Docs", subtitle: "Read", url: "https://example.com", target: "_blank" });
     assert.match(r.text, /Docs/);
-    r = await mount("greeter-card", { user_name: "Ada Lovelace", message: "Hi,", buttons: [{ name: "Profile", target: "/profile" }], stats: [{ value: "3", label: "Posts" }], verified: true });
+    r = await mount("greeter-card", { user_name: "Ada Lovelace", message: "Hi,", buttons: [{ name: "Profile", target: "/profile" }, { name: "Docs", target: "https://nova.laravel.com/docs" }], stats: [{ value: "3", label: "Posts" }], verified: true });
     assert.match(r.text, /Ada Lovelace/);
+    const links = [...r.root.querySelectorAll("a")].map((a) => [a.textContent.trim(), a.getAttribute("href"), a.hasAttribute("data-inertia")]);
+    assert.deepStrictEqual(links, [["Profile", "/profile", true], ["Docs", "https://nova.laravel.com/docs", false]], "buttons: Inertia for the app, plain links elsewhere");
 
     assert.deepStrictEqual([...new Set(iconProblems)], [], "icons");
     for (const icon of ["arrow-path", "clock"]) assert.ok(iconsSeen.has(icon), `${icon} icon rendered: ${[...iconsSeen]}`);

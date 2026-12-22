@@ -1,7 +1,7 @@
 <template>
     <NovaCardsCard class="h-auto flex items-center p-4">
-        <div class="flex items-center justify-between flex-grow">
-            <div class="flex items-center space-x-4">
+        <div class="flex flex-wrap items-center justify-between gap-4 flex-grow">
+            <div class="flex items-center space-x-4 min-w-0">
                 <div v-if="card.avatar" class="flex-shrink-0">
                     <img
                         class="mx-auto h-20 w-20 rounded-full"
@@ -15,7 +15,7 @@
                 >
                     {{ getInitials(card.user_name) }}
                 </div>
-                <div class="text-left">
+                <div class="text-left min-w-0 break-words">
                     <p
                         class="text-sm font-medium text-gray-600 dark:text-gray-400"
                     >
@@ -61,12 +61,24 @@
                 </div>
             </div>
             <div v-if="card.buttons.length > 0" class="space-y-4 flex flex-col">
-                <OutlineButtonInertiaLink
-                    v-for="button in card.buttons"
-                    :href="button.target"
-                >
-                    {{ button.name }}
-                </OutlineButtonInertiaLink>
+                <!-- Nova 5 has no OutlineButtonInertiaLink: InertiaButton is its outline link-button. -->
+                <template v-for="button in card.buttons" :key="button.name">
+                    <a
+                        v-if="isExternal(button.target)"
+                        :href="button.target"
+                        class="focus:outline-none ring-primary-200 dark:ring-gray-600 focus:ring-2 rounded border-2 border-gray-200 dark:border-gray-500 hover:border-primary-500 active:border-primary-400 dark:hover:border-gray-400 dark:active:border-gray-300 bg-white dark:bg-transparent text-primary-500 dark:text-gray-400 px-3 h-9 inline-flex items-center justify-center font-bold"
+                    >
+                        {{ button.name }}
+                    </a>
+                    <InertiaButton
+                        v-else
+                        variant="outline"
+                        class="justify-center"
+                        :href="button.target"
+                    >
+                        {{ button.name }}
+                    </InertiaButton>
+                </template>
             </div>
         </div>
 
@@ -109,6 +121,19 @@ defineProps<{
         stats: { value: string; label: string }[];
     };
 }>();
+
+// Another site (or mailto:, tel:) is a normal link; an Inertia visit would fail there.
+function isExternal(target: string) {
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(target) && !target.startsWith("//")) {
+        return false;
+    }
+
+    try {
+        return new URL(target, window.location.href).origin !== window.location.origin;
+    } catch {
+        return true;
+    }
+}
 
 function getInitials(name) {
     return name

@@ -5,10 +5,12 @@ namespace Stepanenko3\NovaCards\Tests;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Laravel\Nova\Events\ServingNova;
 use Laravel\Nova\Nova;
 use PHPUnit\Framework\Attributes\Test;
+use Stepanenko3\NovaCards\Http\Controllers\SslController;
 
 class EndpointsTest extends TestCase
 {
@@ -84,5 +86,32 @@ class EndpointsTest extends TestCase
         $this->getJson(self::PREFIX . 'weather?q=Tokyo&lang=en')->assertOk()->assertJson(['name' => 'Tokyo']);
 
         Http::assertSent(fn ($request) => $request['appid'] === 'test-key' && $request['q'] === 'Tokyo');
+    }
+
+    #[Test]
+    public function ssl_days_count_down_to_the_expiration_date(): void
+    {
+        Carbon::setTestNow('2026-12-22 12:00:00');
+
+        $this->assertSame(73, SslController::daysUntil(Carbon::parse('2027-03-05 18:00:00')));
+        $this->assertSame(0, SslController::daysUntil(Carbon::parse('2026-12-22 20:00:00')));
+        $this->assertSame(-2, SslController::daysUntil(Carbon::parse('2026-12-20 06:00:00')));
+
+        Carbon::setTestNow();
+    }
+
+    #[Test]
+    public function weather_explains_a_missing_or_rejected_key(): void
+    {
+        Http::fake(['api.openweathermap.org/*' => Http::response(['cod' => 401, 'message' => 'Invalid API key.'], 401)]);
+        config(['nova-cards.open_weather_api_key' => '']);
+
+        $this->getJson(self::PREFIX . 'weather?q=Tokyo')->assertStatus(422)->assertJsonPath('message', 'Set OPENWEATHER_API_KEY to show the weather.');
+        Http::assertNothingSent();
+
+        config(['nova-cards.open_weather_api_key' => 'wrong']);
+
+        $this->getJson(self::PREFIX . 'weather?q=Tokyo')->assertStatus(401)->assertJsonPath('message', 'Invalid API key.');
+        $this->assertNull(cache('nova-weather-card:Tokyo-metric-' . config('app.locale')), 'errors are not cached');
     }
 }
