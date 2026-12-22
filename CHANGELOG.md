@@ -6,6 +6,8 @@
   `stepanenko3/laravel-system-resources` 2.0; `stepanenko3/laravel-helpers` and `erusev/parsedown` are no longer needed.
 - Fixed: the bundle registered an undefined `Cache` component, which stopped all cards from loading where the browser
   has no `window.Cache` (pages not served over HTTPS).
+- Fixed: toolbar (refresh, polling) and world-clock icons were missing on Nova 5: icons now come from
+  `laravel-nova-ui` with Heroicons v2 names (same problem as stepanenko3/nova-logs-tool#32).
 - Fixed: `<script>` tags in `HtmlCard` content now run (#163).
 - Fixed: `ScheduledJobsCard` was always empty for schedules defined in `routes/console.php` or `withSchedule()`;
   closure jobs no longer raise a `preg_match()` deprecation (#10).

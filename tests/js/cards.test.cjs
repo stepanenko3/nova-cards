@@ -35,10 +35,27 @@ const fetchStub = async (url) => {
 };
 
 const LaravelNova = { useLocalization: () => ({ __: (s) => s }) };
+// Stand-in for Nova 5's LaravelNovaUi.Icon (props: name = Heroicons v2 name, type = outline|solid|mini|micro)
+// that reports names Heroicons v2 does not have; those render nothing in Nova.
+const heroicons = require("@heroicons/vue/24/outline");
+const iconProblems = [];
+const iconsSeen = new Set();
+const LaravelNovaUi = {
+    Icon: {
+        props: { name: { default: "ellipsis-horizontal" }, type: { default: "outline" } },
+        setup(props) {
+            const component = props.name.replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase()) + "Icon";
+            if (!heroicons[component]) iconProblems.push(`unknown Heroicons v2 icon "${props.name}"`);
+            if (!["outline", "solid", "mini", "micro"].includes(props.type)) iconProblems.push(`invalid icon type "${props.type}"`);
+            iconsSeen.add(props.name);
+            return () => Vue.h("svg", { "data-icon": props.name });
+        },
+    },
+};
 const registered = {};
 const Nova = { booting(cb) { cb({ component: (n, c) => (registered[n] = c) }, {}); } };
 
-const ctx = vm.createContext({ window: win, document: win.document, Vue, LaravelNova, LaravelNovaUi: {}, Nova, console, fetch: fetchStub, setInterval, clearInterval, setTimeout, clearTimeout, URLSearchParams, Intl, Date, Math, globalThis: null });
+const ctx = vm.createContext({ window: win, document: win.document, Vue, LaravelNova, LaravelNovaUi, Nova, console, fetch: fetchStub, setInterval, clearInterval, setTimeout, clearTimeout, URLSearchParams, Intl, Date, Math, globalThis: null });
 ctx.globalThis = ctx; ctx.self = ctx;
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../../dist/js/entry.js"), "utf8"), ctx);
 global.fetch = fetchStub;
@@ -51,7 +68,6 @@ async function mount(name, card) {
     win.document.body.appendChild(root);
     const app = Vue.createApp({ components: { C: registered[name] }, data: () => ({ card }), template: '<C :card="card" />' });
     for (const [n, c] of Object.entries(registered)) app.component(n, c);
-    app.component("Icon", { props: ["type", "name", "solid"], template: '<i class="icon" :data-type="type"></i>' });
     app.component("Loader", { template: "<span></span>" });
     app.component("OutlineButtonInertiaLink", { props: ["href", "target"], template: '<a :href="href"><slot /></a>' });
     app.directive("tooltip", {});
@@ -121,6 +137,9 @@ async function mount(name, card) {
     r = await mount("greeter-card", { user_name: "Ada Lovelace", message: "Hi,", buttons: [{ name: "Profile", target: "/profile" }], stats: [{ value: "3", label: "Posts" }], verified: true });
     assert.match(r.text, /Ada Lovelace/);
 
+    assert.deepStrictEqual([...new Set(iconProblems)], [], "icons");
+    for (const icon of ["arrow-path", "clock"]) assert.ok(iconsSeen.has(icon), `${icon} icon rendered: ${[...iconsSeen]}`);
+    assert.ok(iconsSeen.has("sun") || iconsSeen.has("moon"), "world clock icon rendered");
     assert.deepStrictEqual(problems, [], "no Vue warnings or errors:\n" + problems.join("\n"));
     console.log(`ok - ${expected.length} cards registered and rendered; requests: ${requested.length}`);
     process.exit(0);
