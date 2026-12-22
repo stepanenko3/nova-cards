@@ -1,6 +1,17 @@
 # Release Notes
 
-## 2.0.0 (unreleased)
+## 2.0.1
+
+Found on a real Nova 5.12.3 dashboard:
+
+- Fixed: `GreeterCard` buttons were plain text on Nova 5, which has no `OutlineButtonInertiaLink`; they are Nova 5's
+  `InertiaButton` now (a normal link for other sites), and the card wraps instead of overlapping in a narrow column.
+- Fixed: `SslCard` showed a negative number of days left ("73 days" was "-73 days", Carbon 3).
+- Fixed: `WorldClockCard` cut off the zone names in a narrow card; it shows the city, the zone is the tooltip.
+- `WeatherCard` says when `OPENWEATHER_API_KEY` is missing or rejected instead of staying empty; errors are not cached.
+- README: the `GreeterCard` example no longer uses `storage_url()` from the removed `laravel-helpers`.
+
+## 2.0.0
 
 - Requires PHP 8.2+, Laravel 12 or 13 and Nova 5. Installs on Laravel 12/13 again (#130): needs
   `stepanenko3/laravel-system-resources` 2.0; `stepanenko3/laravel-helpers` and `erusev/parsedown` are no longer needed.

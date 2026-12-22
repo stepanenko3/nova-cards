@@ -1,9 +1,9 @@
 <template>
     <tr>
-        <td class="py-2 pr-2 font-bold">
-            {{ props.timezone }}
+        <td class="py-2 pr-2 font-bold break-words" :title="props.timezone">
+            {{ city }}
         </td>
-        <td class="p-2">
+        <td class="p-2 whitespace-nowrap">
             {{ iso[2] || "-" }}
         </td>
         <td class="p-2">
@@ -24,6 +24,9 @@ const props = defineProps<{
 }>();
 
 const { currentTime, iso } = useCurrentTime(props.timezone);
+
+// "America/New_York" -> "New York"; the full name is in the tooltip.
+const city = props.timezone.split("/").pop().replace(/_/g, " ");
 
 function isDayTime(date) {
     const hours = date.getHours();
